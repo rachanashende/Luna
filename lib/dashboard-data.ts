@@ -7,6 +7,8 @@ import { createSupabaseServerClient } from "@/lib/supabase-server";
 // "Today" is computed in this timezone rather than the server's (Workers run in
 // UTC). It is fixed for all users for now — see "Known limitations" in BUILD_SPEC.md.
 export const APP_TIMEZONE = "Asia/Kolkata";
+// Offset of APP_TIMEZONE (no daylight saving), used to bound timestamp queries.
+const APP_UTC_OFFSET = "+05:30";
 
 function todayInAppTZ(): string {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -61,8 +63,8 @@ export async function getDashboardStats(): Promise<DashboardStats> {
     supabase
       .from("pomodoro_logs")
       .select("duration_min")
-      .gte("started_at", `${today}T00:00:00`)
-      .lte("started_at", `${today}T23:59:59`),
+      .gte("started_at", `${today}T00:00:00${APP_UTC_OFFSET}`)
+      .lte("started_at", `${today}T23:59:59.999${APP_UTC_OFFSET}`),
     supabase.from("journal").select("id").eq("date", today).limit(1),
   ]);
 
