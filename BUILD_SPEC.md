@@ -201,7 +201,7 @@ study_plan    (id, subject_id, date, topic, status, source)
 ---
 
 ## Module 6 — Pomodoro
-**Status:** [ ] not started
+**Status:** [ ] code complete, live smoke test pending (see `MODULE_6_NOTES.md`). Sessions use freeform labels.
 
 **Depends on:** Module 1 (and Module 7 if you want subject-linking from the start)
 

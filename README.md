@@ -9,10 +9,9 @@ code. (These planning docs still refer to the project as "daily tracker"
 internally — that's just the working title from planning; the app itself
 is branded Luna.)
 
-This repo currently has **Module 1 (Foundation)** built. Everything else is
-a placeholder page or a `501` API stub with a `TODO(Module N — ...)` comment
-telling you which module fills it in — open `BUILD_SPEC.md` for that
-module's full prompt when you're ready.
+**Modules 1–6** have code in this repo (see the `MODULE_*_NOTES.md` files).
+Study (Module 7) is still a placeholder page and a `501` API stub; Module 8
+(polish) has not started. Open `BUILD_SPEC.md` for their prompts.
 
 ## What Module 1 gives you
 
