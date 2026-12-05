@@ -1,9 +1,9 @@
 # Luna
 
 A productivity hub with private per-user accounts: calendar, notes, journal,
-Pomodoro timer, and an AI-assisted study planner. See `PROJECT_PLAN.md` (if
-you have your original copy) and `BUILD_SPEC.md` for the full plan —
-`BUILD_SPEC.md` and `FILE_STRUCTURE.md` are the ones that matter for
+Pomodoro timer, and an AI-assisted study planner. See `docs/PROJECT_PLAN.md` (if
+you have your original copy) and `docs/BUILD_SPEC.md` for the full plan —
+`docs/BUILD_SPEC.md` and `docs/FILE_STRUCTURE.md` are the ones that matter for
 building each module, and both live in this repo so they travel with the
 code. (These planning docs still refer to the project as "daily tracker"
 internally — that's just the working title from planning; the app itself
@@ -11,7 +11,7 @@ is branded Luna.)
 
 **Modules 1–6** have code in this repo (see the `MODULE_*_NOTES.md` files).
 Study (Module 7) is still a placeholder page and a `501` API stub; Module 8
-(polish) has not started. Open `BUILD_SPEC.md` for their prompts.
+(polish) has not started. Open `docs/BUILD_SPEC.md` for their prompts.
 
 ## What Module 1 gives you
 
@@ -89,7 +89,7 @@ keep their old storage paths (they still work).
 
 Luna runs on Cloudflare Workers (free plan) using [vinext](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/),
 Cloudflare's recommended way to run Next.js on Workers. (It was originally
-hosted on Vercel; see "Hosting migration" in `BUILD_SPEC.md`.)
+hosted on Vercel; see "Hosting migration" in `docs/BUILD_SPEC.md`.)
 
 1. Push this repo to GitHub.
 2. The vinext setup is already done in this repo (`vite.config.ts`,
@@ -112,12 +112,12 @@ request (time spent waiting on Supabase or Gemini doesn't count).
 
 ## Building the next module
 
-Each module in `BUILD_SPEC.md` has a ready-to-paste prompt under "Prompt to
+Each module in `docs/BUILD_SPEC.md` has a ready-to-paste prompt under "Prompt to
 start this module in a new chat." Start a **fresh chat**, paste that prompt
-plus this repo's `BUILD_SPEC.md`, and mention which prior modules are done.
+plus this repo's `docs/BUILD_SPEC.md`, and mention which prior modules are done.
 Three decisions are intentionally deferred to their module's chat (recurring
 events, subject-linked Pomodoro sessions, journal entries-per-day) — have
 your answer ready when you start that module.
 
-Progress is tracked at the bottom of `BUILD_SPEC.md` — check off each module
+Progress is tracked at the bottom of `docs/BUILD_SPEC.md` — check off each module
 as it's finished so it's easy to see at a glance what's left.
