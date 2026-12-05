@@ -12,7 +12,7 @@ daily-tracker/
 ├── README.md
 ├── PROJECT_PLAN.md               # original project plan
 ├── proxy.ts                      # multi-user — session refresh + auth redirects
-├── supabase/                     # schema.sql, 002–004 module migrations, 005_multi_user.sql, 006_claim_existing_data.sql
+├── supabase/                     # schema.sql, 002–004 module migrations, 005_multi_user.sql, 006_claim_existing_data.sql, 007_pomodoro.sql (Module 6)
 ├── BUILD_SPEC.md                 # module-by-module build spec
 │
 ├── app/
@@ -50,7 +50,7 @@ daily-tracker/
 │       ├── events/route.ts       # Module 3 — CRUD for `events` table
 │       ├── notes/route.ts        # Module 4 — CRUD for `notes` table
 │       ├── journal/route.ts      # Module 5 — CRUD for `journal` table
-│       ├── pomodoro/route.ts     # Module 6 — log sessions to `pomodoro_logs`
+│       ├── pomodoro/route.ts     # Module 6 — list/create `pomodoro_logs`, list subjects; [id]/route.ts deletes
 │       └── study-plan/route.ts   # Module 7 — parses syllabus, calls Gemini, saves plan
 │
 ├── lib/
