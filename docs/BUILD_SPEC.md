@@ -203,7 +203,7 @@ study_plan    (id, subject_id, date, topic, status, source)
 ---
 
 ## Module 6 — Pomodoro
-**Status:** [ ] rebuilt and verified locally; `007_pomodoro.sql` and the live smoke test pending (see `MODULE_6_NOTES.md`).
+**Status:** [ ] rebuilt and verified locally; `007_pomodoro.sql` and the live smoke test pending (see `modules/MODULE_6_NOTES.md`).
 
 **Depends on:** Module 1 (and Module 7 if you want subject-linking from the start)
 

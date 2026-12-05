@@ -1,6 +1,6 @@
 # File structure — Daily Tracker
 
-This matches the `daily-tracker-skeleton.zip` folder exactly. Each entry notes which module owns it (see `BUILD_SPEC.md` for details on each module).
+This matches the `daily-tracker-skeleton.zip` folder exactly. Each entry notes which module owns it (see `docs/BUILD_SPEC.md` for details on each module).
 
 ```
 daily-tracker/
@@ -8,12 +8,11 @@ daily-tracker/
 ├── .gitignore
 ├── package.json
 ├── tsconfig.json
-├── tailwind.config.ts            # Module 1 — palette gets mapped in here
 ├── README.md
-├── PROJECT_PLAN.md               # original project plan
+├── docs/PROJECT_PLAN.md               # original project plan
 ├── proxy.ts                      # multi-user — session refresh + auth redirects
 ├── supabase/                     # schema.sql, 002–004 module migrations, 005_multi_user.sql, 006_claim_existing_data.sql, 007_pomodoro.sql (Module 6)
-├── BUILD_SPEC.md                 # module-by-module build spec
+├── docs/BUILD_SPEC.md                 # module-by-module build spec
 │
 ├── app/
 │   ├── layout.tsx                # Module 1 — root layout, nav shell, theme provider
@@ -67,4 +66,4 @@ daily-tracker/
 ## Notes
 - Every page/route file in the skeleton starts empty with a `// TODO` comment stating which module fills it in — that comment is your cue when you open the file in a new chat for that module.
 - `app/api/*` routes are the only place that talk to Supabase/Gemini directly — keeps secrets server-side only, never exposed to the browser.
-- `BUILD_SPEC.md` and `PROJECT_PLAN.md` travel inside the project folder itself so the plan is version-controlled alongside the code.
+- `docs/BUILD_SPEC.md` and `docs/PROJECT_PLAN.md` travel inside the project folder itself so the plan is version-controlled alongside the code.
