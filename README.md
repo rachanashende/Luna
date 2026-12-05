@@ -1,5 +1,9 @@
 # Luna
 
+**Live app: <https://luna-tracker.rachana.workers.dev/login>**
+(sign-up needs an invite code) · Hosted on **Cloudflare Workers** (free plan),
+deployed automatically from `main` · Database, auth and file storage on **Supabase**.
+
 A productivity hub with private per-user accounts: calendar, notes, journal,
 Pomodoro timer, and an AI-assisted study planner. See `PROJECT_PLAN.md` (if
 you have your original copy) and `BUILD_SPEC.md` for the full plan —
@@ -90,6 +94,11 @@ keep their old storage paths (they still work).
 Luna runs on Cloudflare Workers (free plan) using [vinext](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/),
 Cloudflare's recommended way to run Next.js on Workers. (It was originally
 hosted on Vercel; see "Hosting migration" in `BUILD_SPEC.md`.)
+
+**Production:** https://luna-tracker.rachana.workers.dev. Cloudflare Workers
+Builds is connected to this repo's `main` branch, so merging to `main` deploys it
+(build command `npm run build:vinext`). The steps below are for setting up a
+fresh copy of the app.
 
 1. Push this repo to GitHub.
 2. The vinext setup is already done in this repo (`vite.config.ts`,

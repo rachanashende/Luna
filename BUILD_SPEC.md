@@ -29,7 +29,7 @@ Check off `[ ]` → `[x]` as modules get finished so it's easy to see progress a
 
 **Status:** **deployed and live at https://luna-tracker.rachana.workers.dev** (Nov 2026). Multi-user auth works end to end (sign-up with invite code, login). Remaining: tick the verification checklist below by hand. (The Vercel project has been deleted.)
 
-**Checked 5 Dec 2026:** the Worker answers (signed-out `/pomodoro` → 307 to `/login`), but the `luna-tracker` Supabase project is **paused (`INACTIVE`)**, so every data call on the live site fails until it's restored in the Supabase dashboard.
+**Checked 5 Dec 2026:** the Worker answers (signed-out `/pomodoro` → 307 to `/login`). The `luna-tracker` Supabase project had been **paused (`INACTIVE`)** — free-tier projects pause after a period of inactivity — so every data call on the live site failed. It was restored the same day (`ACTIVE_HEALTHY`) and migrations `004_journal.sql` and `007_pomodoro.sql` were applied and checked (columns, constraints, indexes and the `pomodoro_logs` policy). If the app ever shows data errors everywhere, check the project isn't paused again; restore it from the Supabase dashboard.
 
 **Deploy setup (lives in the Cloudflare dashboard, not git):** Workers Builds is connected to `main`. Build command `npm run build:vinext`. Deploy command writes the two secrets from build variables into a temp file and runs `npx cf deploy --prebuilt --secrets-file /tmp/luna.env` (the dashboard's Runtime variables form wouldn't save, and the `cf` CLI refuses to deploy until the `bindings.secret()` values exist). Build variables needed: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `INVITE_CODE`, `SUPABASE_SERVICE_ROLE_KEY`. The account's workers.dev subdomain was renamed to `rachana`.
 

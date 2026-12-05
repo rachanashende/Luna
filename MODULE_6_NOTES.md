@@ -2,9 +2,9 @@
 
 Status: **code complete and verified locally** (tests in three timezones, `tsc`, `eslint`,
 `npm run build:vinext`, the real UI in a browser against a stubbed API, and the migration's
-RLS on a throwaway Postgres). **Live steps pending:** `007_pomodoro.sql` isn't applied yet
-and there's been no smoke test on the deploy, because the `luna-tracker` Supabase project is
-paused (see "Before you deploy").
+RLS on a throwaway Postgres). **`007_pomodoro.sql` is applied to the live database
+(5 Dec 2026) and checked.** Still pending: merging the PR (Workers Builds then deploys
+`main`) and the smoke test on the live app.
 
 This replaces the first Module 6 (PR #5), which had free-text labels only, today's sessions
 only and no migration. The timer logic was rewritten as pure functions and the page got a
@@ -102,11 +102,14 @@ and a test checks they stay equal.
 
 ## Before you deploy
 
-1. **The `luna-tracker` Supabase project is paused** (status `INACTIVE` on 5 Dec 2026).
-   While it's paused, every data call on the live site fails. Restore it in the Supabase
-   dashboard.
-2. Apply `supabase/007_pomodoro.sql` (additive and idempotent, so the current code keeps
-   working with it applied).
+1. ~~Restore the paused Supabase project~~: done 5 Dec 2026 (it was `INACTIVE`; free-tier
+   projects pause after inactivity, and while paused every data call on the live site fails).
+2. ~~Apply `supabase/007_pomodoro.sql`~~: done 5 Dec 2026, together with the missing
+   `004_journal.sql` (Module 5). Checked on the live database: `pomodoro_logs.subject_id`
+   (nullable, `on delete set null`), the 1–480 duration check, both indexes, and the
+   "own rows" policy with the subject-ownership check. Both constraints are `NOT VALID` on
+   purpose, so new writes are checked and old rows aren't. The Supabase security advisor
+   shows nothing for these tables.
 3. Merge the PR. Workers Builds deploys `main` automatically.
 
 ## Known limitations
@@ -138,8 +141,10 @@ and a test checks they stay equal.
   save → banner → reload keeps it → Try again saves it once, finish early, reset confirm,
   delete, settings clamping, light and dark, no horizontal overflow at 390px, no console
   errors.
-- **Not verified yet:** the migration and API against the live database, the deployed
-  Worker, the chime by ear, and the dashboard total matching `/pomodoro` live.
+- **Verified on the live database (5 Dec 2026):** `007` applied; column, constraint,
+  indexes and policy present as designed.
+- **Not verified yet:** the API running against the live database from the deployed Worker,
+  the chime by ear, and the dashboard total matching `/pomodoro` live.
 
 ## Smoke test on the deploy
 
@@ -150,7 +155,7 @@ set focus back to 25 and delete the test sessions.
 
 ## Prompt to resume where this left off
 
-Module 6 (Pomodoro) is rebuilt and verified locally. Restore the paused Supabase project,
-apply `007_pomodoro.sql`, merge the PR, and run the smoke test above, then tick Module 6 in
-`BUILD_SPEC.md`.
+Module 6 (Pomodoro) is rebuilt and verified locally, and `007_pomodoro.sql` is applied to
+the live database. Merge the PR, run the smoke test above on
+https://luna-tracker.rachana.workers.dev, then tick Module 6 in `BUILD_SPEC.md`.
 Next: Module 7

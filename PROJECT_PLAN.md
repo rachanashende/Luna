@@ -1,6 +1,8 @@
 # Personal Daily Tracker — Project Plan
 
-**Status:** Draft for review — nothing built yet. Confirm this, then we start Phase 1.
+**Status:** This is the original planning draft (Sept 2026), kept for history. The app
+is now built, multi-user, and live at https://luna-tracker.rachana.workers.dev on
+Cloudflare Workers. For the current state see `BUILD_SPEC.md` and the `MODULE_*_NOTES.md` files.
 
 ## 1. What this is
 
