@@ -1,9 +1,9 @@
 # Module 5 — Journal — Completion Notes
 
 Status: **code complete, verified by type-check + lint + `next build` + helper tests.
-Migration NOT yet applied** (the `luna-tracker` Supabase project is currently paused —
-see "Before you deploy"). Files still need copying into the `luna-tracker` repo and a smoke
-test on the live deploy.
+Migration `004_journal.sql` applied to the live database on 5 Dec 2026** (the paused
+Supabase project was restored first). Journal code is on `main`; still needs a smoke test
+on the live deploy.
 
 ## What got built
 

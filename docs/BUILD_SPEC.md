@@ -13,7 +13,7 @@ Check off `[ ]` → `[x]` as modules get finished so it's easy to see progress a
 - **Database + file storage**: Supabase (Postgres + Storage)
 - **AI**: Gemini API (`gemini-2.5-flash` or `flash-lite`), free tier, key from aistudio.google.com
 - **Styling**: Tailwind CSS
-- **Hosting**: Cloudflare Workers (app, free plan) + Supabase (DB/storage). *Migrating from Vercel as of Nov 2026 — see "Hosting migration" below.*
+- **Hosting**: Cloudflare Workers (app, free plan; live at https://luna-tracker.rachana.workers.dev, auto-deployed from `main` by Workers Builds) + Supabase (DB/storage). Moved from Vercel in Nov 2026 — see "Hosting migration" below.
 - **Auth**: multi-user — Supabase Auth (email + password, cookie sessions via `@supabase/ssr`), sign-up gated by an invite code (`INVITE_CODE` secret), per-user data isolation with `user_id` + Postgres RLS (see "Multi-user" below)
 
 ### Multi-user (added Nov 2026)
@@ -29,6 +29,8 @@ Check off `[ ]` → `[x]` as modules get finished so it's easy to see progress a
 
 **Status:** **deployed and live at https://luna-tracker.rachana.workers.dev** (Nov 2026). Multi-user auth works end to end (sign-up with invite code, login). Remaining: tick the verification checklist below by hand. (The Vercel project has been deleted.)
 
+**Checked 5 Dec 2026:** the Worker answers (signed-out `/pomodoro` → 307 to `/login`). The `luna-tracker` Supabase project had been **paused (`INACTIVE`)** — free-tier projects pause after a period of inactivity — so every data call on the live site failed. It was restored the same day (`ACTIVE_HEALTHY`) and migrations `004_journal.sql` and `007_pomodoro.sql` were applied and checked (columns, constraints, indexes and the `pomodoro_logs` policy). If the app ever shows data errors everywhere, check the project isn't paused again; restore it from the Supabase dashboard.
+
 **Deploy setup (lives in the Cloudflare dashboard, not git):** Workers Builds is connected to `main`. Build command `npm run build:vinext`. Deploy command writes the two secrets from build variables into a temp file and runs `npx cf deploy --prebuilt --secrets-file /tmp/luna.env` (the dashboard's Runtime variables form wouldn't save, and the `cf` CLI refuses to deploy until the `bindings.secret()` values exist). Build variables needed: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `INVITE_CODE`, `SUPABASE_SERVICE_ROLE_KEY`. The account's workers.dev subdomain was renamed to `rachana`.
 
 **Approach:** use **vinext**, which Cloudflare now recommends as the default way to run Next.js on Workers. `npx vinext check` on this repo reports 100% compatible (including `proxy.ts`). The OpenNext adapter (`@opennextjs/cloudflare`) is the fallback, but its docs say Node.js middleware isn't supported yet, which Next.js 16's `proxy.ts` is likely to hit.
@@ -37,7 +39,7 @@ Check off `[ ]` → `[x]` as modules get finished so it's easy to see progress a
 1. ~~Bump `react` and `react-dom` to 19.3.1~~ — done (vinext requires `^19.3.1`; the repo was on 19.2.8).
 2. ~~Run `npx vinext init --platform cloudflare`~~ — done with no CDN cache, no data cache, and no image optimization (Luna doesn't use `next/image`). Added `vite.config.ts`, `cloudflare.config.ts`, the `*:vinext` scripts, and `"type": "module"`.
 3. ~~Test locally~~ — `npm run build:vinext` passes; `npm run start:vinext` serves the Worker and `proxy.ts` redirects work.
-4. Deploy with `npm run deploy:vinext` (builds, then deploys; asks you to sign in to Cloudflare). Auto-deploy from GitHub can be connected afterwards.
+4. ~~Deploy~~ — done; Workers Builds now deploys every push to `main` (see "Deploy setup" above). `npm run deploy:vinext` still works for a manual deploy.
 5. Set env vars in Cloudflare: `INVITE_CODE` (secret), `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, and (Module 7) `GEMINI_API_KEY`. `NEXT_PUBLIC_` vars must also be build variables.
 6. Run the checklist below against the new `*.workers.dev` URL, then update the live URLs in the docs and delete the Vercel project.
 
@@ -201,16 +203,16 @@ study_plan    (id, subject_id, date, topic, status, source)
 ---
 
 ## Module 6 — Pomodoro
-**Status:** [ ] code complete, live smoke test pending (see `MODULE_6_NOTES.md`). Sessions use freeform labels.
+**Status:** [ ] rebuilt and verified locally; `007_pomodoro.sql` and the live smoke test pending (see `modules/MODULE_6_NOTES.md`).
 
 **Depends on:** Module 1 (and Module 7 if you want subject-linking from the start)
 
-**Open decision (answer before/at start of this module):** Should sessions link to a subject from the study tracker (Module 7), or stay freeform ("what are you working on" as free text)?
+**Decision made:** the session label stays free text (`pomodoro_logs.subject`), with an optional link to a study subject (`subject_id`, added in `007_pomodoro.sql`; on subject delete the link clears and the label stays).
 
 **Build:**
-- Configurable work/break timer
-- Session log (subject or freeform label, duration, timestamp) saved to `pomodoro_logs`
-- Daily focus-time stat (feeds into Dashboard later)
+- Focus / short break / long break timer (default 25 / 5 / 15, long break every 4th focus), editable lengths, chime, countdown in the tab title; wall-clock based, survives reloads and closed tabs
+- Only focus sessions are logged to `pomodoro_logs` (label, optional subject, minutes, start time), each exactly once; "Finish & log" for partial sessions; failed saves kept on the device with retry
+- Stats (focus today vs the 2h goal, sessions today, last 7 days), a 7-day chart and a 7-day session list grouped by local day, with delete
 
 **Definition of done:** You can run a Pomodoro session and see it logged with duration and label.
 

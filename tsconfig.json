@@ -31,5 +31,5 @@
     ".cloudflare/types",
     "**/*.mts"
   ],
-  "exclude": ["node_modules"]
+  "exclude": ["node_modules", ".cloudflare", ".vinext", "dist"]
 }
