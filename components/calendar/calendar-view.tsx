@@ -31,38 +31,53 @@ type DialogState =
 export function CalendarView() {
   const [viewMode, setViewMode] = useState<ViewMode>("month");
   const [anchorDate, setAnchorDate] = useState(() => new Date());
-  const [occurrences, setOccurrences] = useState<CalendarOccurrence[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [loadError, setLoadError] = useState<string | null>(null);
   const [dialog, setDialog] = useState<DialogState>({ open: false });
+  const [refreshKey, setRefreshKey] = useState(0);
+  // The last response, tagged with the request it answers. "Loading" is derived
+  // (no setState inside the effect), and a slow, stale response can't overwrite
+  // a newer month because its effect was cancelled.
+  const [result, setResult] = useState<{
+    key: string;
+    occurrences: CalendarOccurrence[];
+    error: string | null;
+  } | null>(null);
 
   const range = useMemo(() => {
     const days = viewMode === "month" ? getMonthGridDays(anchorDate) : getWeekDays(anchorDate);
-    return { start: days[0], end: days[days.length - 1] };
+    return { start: toISODate(days[0]), end: toISODate(days[days.length - 1]) };
   }, [viewMode, anchorDate]);
-
-  const fetchOccurrences = useCallback(async () => {
-    setLoading(true);
-    setLoadError(null);
-    try {
-      const params = new URLSearchParams({
-        start: toISODate(range.start),
-        end: toISODate(range.end),
-      });
-      const res = await fetch(`/api/events?${params.toString()}`);
-      if (!res.ok) throw new Error((await res.json().catch(() => null))?.error ?? "Failed to load events");
-      const data = (await res.json()) as EventsApiResponse;
-      setOccurrences(data.occurrences);
-    } catch (e) {
-      setLoadError(e instanceof Error ? e.message : "Failed to load events");
-    } finally {
-      setLoading(false);
-    }
-  }, [range.start, range.end]);
+  const requestKey = `${range.start}|${range.end}|${refreshKey}`;
 
   useEffect(() => {
-    fetchOccurrences();
-  }, [fetchOccurrences]);
+    let cancelled = false;
+    const params = new URLSearchParams({ start: range.start, end: range.end });
+    fetch(`/api/events?${params.toString()}`)
+      .then(async (res) => {
+        if (!res.ok) throw new Error((await res.json().catch(() => null))?.error ?? "Failed to load events");
+        return ((await res.json()) as EventsApiResponse).occurrences;
+      })
+      .then((occurrences) => {
+        if (!cancelled) setResult({ key: requestKey, occurrences, error: null });
+      })
+      .catch((e: unknown) => {
+        if (cancelled) return;
+        const error = e instanceof Error ? e.message : "Failed to load events";
+        // Keep showing what we had, with the error above it.
+        setResult((prev) => ({ key: requestKey, occurrences: prev?.occurrences ?? [], error }));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [range.start, range.end, requestKey]);
+
+  const occurrences = useMemo(() => result?.occurrences ?? [], [result]);
+  const loading = result?.key !== requestKey;
+  const loadError = result?.key === requestKey ? result.error : null;
+
+  /** Re-fetch the visible range (after a create, edit or delete). */
+  const fetchOccurrences = useCallback(async () => {
+    setRefreshKey((k) => k + 1);
+  }, []);
 
   const occurrencesByDate = useMemo(() => {
     const map = new Map<string, CalendarOccurrence[]>();
