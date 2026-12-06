@@ -129,7 +129,7 @@ timezone or DST can shift a day.
 
 ## Verified
 
-- `scripts/test-study.ts`: 168 checks pass under `TZ=Asia/Kolkata`, `UTC` and
+- `scripts/test-study.ts`: 174 checks pass under `TZ=Asia/Kolkata`, `UTC` and
   `America/Los_Angeles`: +05:30 day bucketing (23:59:59 IST vs 00:00 IST, new year), date
   validation and maths (leap years, DST), subject / item / patch validation (incl. dropped
   `user_id`), plan window (exam today, past, > 365 days), `normalizePlan` (malformed shapes,
@@ -137,7 +137,8 @@ timezone or DST can shift a day.
   labels, prompt contents, and the Gemini helper with a mocked `fetch`: success (URL,
   method, key only in the header), 429, 500/503, 400, 401/403, 404, timeout, network
   error, invalid JSON, non-JSON body, `MAX_TOKENS`, safety blocks, empty plan; plus the
-  limits and policy text in `008` matching the code.
+  limits and policy text in `008` matching the code, and the upload cap (`readCapped` stops
+  reading as soon as a body passes 4 MB; a PDF upload without `Content-Length` gets 411).
 - `008_study.sql` on a throwaway Postgres (PGlite) with `schema.sql`, 002–005, 007 and a
   stubbed `auth.uid()`, as two users: cross-user subject/event links rejected, `user_id`
   spoofing rejected, check constraints, both functions (replace keeps done items and

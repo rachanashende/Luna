@@ -12,7 +12,7 @@ import {
   planWindow,
   targetItemCount,
 } from "@/lib/study-plan";
-import { ITEM_COLUMNS, SUBJECT_COLUMNS, jsonError } from "@/lib/study-server";
+import { ITEM_COLUMNS, SUBJECT_COLUMNS, jsonError, readCapped } from "@/lib/study-server";
 
 const err = jsonError;
 const TOO_BIG = "That file is too big. PDFs can be up to 4 MB.";
@@ -62,10 +62,13 @@ export async function POST(req: NextRequest) {
   let pdfBase64: string | null = null;
   const type = (req.headers.get("content-type") ?? "").toLowerCase();
   if (type.startsWith("application/pdf")) {
-    // Reject oversize uploads before reading the body when the size is declared.
-    if (Number(req.headers.get("content-length") ?? "0") > MAX_PDF_BYTES) return err(TOO_BIG, 413);
-    const bytes = new Uint8Array(await req.arrayBuffer());
-    if (bytes.length > MAX_PDF_BYTES) return err(TOO_BIG, 413);
+    // Browsers always send Content-Length for a file body; require it, reject
+    // oversize uploads before reading, and still stop reading past the cap.
+    const declared = Number(req.headers.get("content-length") ?? "NaN");
+    if (!Number.isFinite(declared)) return err("Missing Content-Length", 411);
+    if (declared > MAX_PDF_BYTES) return err(TOO_BIG, 413);
+    const bytes = await readCapped(req.body, MAX_PDF_BYTES);
+    if (!bytes) return err(TOO_BIG, 413);
     if (bytes.length > 0) {
       // "%PDF-" magic bytes: don't send Gemini something that only claims to be a PDF.
       if (!(bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46 && bytes[4] === 0x2d)) {

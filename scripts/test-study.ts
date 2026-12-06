@@ -46,6 +46,7 @@ import {
   targetItemCount,
 } from "../lib/study-plan";
 import type { PlanItem } from "../lib/study-types";
+import { readCapped } from "../lib/study-server";
 
 let failures = 0;
 function assertEqual(actual: unknown, expected: unknown, label: string) {
@@ -358,6 +359,28 @@ async function geminiTests() {
 }
 
 await geminiTests();
+
+// 10. Upload size cap: stop reading as soon as the body passes the limit
+{
+  const stream = (sizes: number[], onPull?: () => void) => {
+    let i = 0;
+    return new ReadableStream<Uint8Array>({
+      pull(c) {
+        onPull?.();
+        if (i < sizes.length) c.enqueue(new Uint8Array(sizes[i++]).fill(7));
+        else c.close();
+      },
+    });
+  };
+  assertEqual((await readCapped(stream([3, 4, 5]), 12))?.length, 12, "readCapped: exactly at the cap is read whole");
+  assertEqual(await readCapped(stream([3, 4, 6]), 12), null, "readCapped: one byte over → null");
+  let pulls = 0;
+  assertEqual(await readCapped(stream(Array(1000).fill(1024), () => pulls++), 4096), null, "readCapped: endless upload refused");
+  assert(pulls < 10, `readCapped: stops early (${pulls} chunks read of 1000)`);
+  assertEqual((await readCapped(null, 10))?.length, 0, "readCapped: no body → empty");
+  const one = await readCapped(stream([5]), 10);
+  assertEqual(one && Array.from(one), [7, 7, 7, 7, 7], "readCapped: single chunk content");
+}
 
 if (failures > 0) {
   console.error(`\n${failures} test(s) failed`);
