@@ -223,7 +223,7 @@ export default function FolderView({ folderId }: { folderId: string }) {
         uploadFiles(Array.from(e.dataTransfer.files));
       }}
     >
-      <Link href="/notes" className="mb-3 inline-block text-sm opacity-70 hover:opacity-100">
+      <Link href="/notes" className="mb-2 inline-flex min-h-10 items-center text-sm opacity-70 hover:opacity-100">
         ← All courses
       </Link>
 

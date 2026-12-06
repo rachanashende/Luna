@@ -25,18 +25,18 @@ export function StatRow({
   return (
     <Link
       href={href}
-      className="flex items-center justify-between rounded-xl border border-border bg-surface px-4 py-3 hover:border-accent transition-colors group"
+      className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-3 hover:border-accent transition-colors group"
     >
-      <div className="flex items-center gap-3">
+      <div className="flex min-w-0 items-center gap-3">
         <span className={`w-2 h-2 rounded-full ${dotColor[tag]}`} />
-        <Icon size={16} className="text-body/60" />
-        <span className="text-sm text-heading">{label}</span>
+        <Icon size={16} className="text-foreground/60" />
+        <span className="truncate text-sm text-heading">{label}</span>
       </div>
-      <div className="flex items-center gap-2">
-        <span className="text-sm text-body/70">{value}</span>
+      <div className="flex min-w-0 items-center gap-2">
+        <span className="truncate text-right text-sm text-foreground/70">{value}</span>
         <ArrowRight
           size={14}
-          className="text-body/40 group-hover:translate-x-0.5 group-hover:text-accent transition-transform"
+          className="text-foreground/40 group-hover:translate-x-0.5 group-hover:text-accent transition-transform"
         />
       </div>
     </Link>

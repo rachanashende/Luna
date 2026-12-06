@@ -115,7 +115,7 @@ export function TimerCard({
                 disabled={busy && !active}
                 onClick={() => onModeChange(m)}
                 onKeyDown={(e) => handleTabKey(e, i)}
-                className={`min-w-0 flex-1 truncate whitespace-nowrap rounded-full px-2 py-1.5 text-xs font-medium transition-colors motion-reduce:transition-none sm:text-sm ${
+                className={`min-w-0 flex-1 truncate whitespace-nowrap rounded-full px-2 py-2.5 text-xs font-medium transition-colors motion-reduce:transition-none sm:text-sm ${
                   active
                     ? "bg-accent text-[#3D2B24]"
                     : "hover:bg-accent/30 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
@@ -262,7 +262,7 @@ export function TimerCard({
                     type="button"
                     aria-pressed={picked}
                     onClick={() => onChipPick(c)}
-                    className={`inline-flex max-w-full items-center gap-1 truncate rounded-full px-3 py-1 text-xs text-[#3D2B24] ${
+                    className={`inline-flex max-w-full items-center gap-1 truncate rounded-full px-3 py-2 text-xs text-[#3D2B24] ${
                       c.subjectId ? "bg-tag-blue" : "bg-tag-yellow"
                     } ${picked ? "ring-2 ring-heading/50" : "hover:brightness-95"}`}
                   >

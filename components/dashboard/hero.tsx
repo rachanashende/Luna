@@ -8,7 +8,7 @@ export function DashboardHero({
   summary: string;
 }) {
   return (
-    <header className="relative overflow-hidden rounded-2xl border border-border bg-surface px-8 py-10 mb-6">
+    <header className="relative overflow-hidden rounded-2xl border border-border bg-surface px-5 py-8 sm:px-8 sm:py-10 mb-6">
       {/* Ambient wash + a few faint points of light — quiet nod to the
           Luna/moon theme, not a literal illustration. */}
       <div
@@ -26,9 +26,9 @@ export function DashboardHero({
       </div>
 
       <div className="relative">
-        <h1 className="font-display text-4xl md:text-5xl text-heading">{greeting}</h1>
-        <p className="text-body/70 mt-2">{today}</p>
-        <p className="text-body/60 text-sm mt-4">{summary}</p>
+        <h1 className="font-display text-3xl sm:text-4xl md:text-5xl text-heading">{greeting}</h1>
+        <p className="text-foreground/70 mt-2">{today}</p>
+        <p className="text-foreground/60 text-sm mt-4">{summary}</p>
       </div>
     </header>
   );

@@ -56,7 +56,7 @@ export function JournalCalendar({
           type="button"
           onClick={onPrev}
           aria-label="Previous month"
-          className="rounded-full p-1.5 hover:bg-accent/30"
+          className="grid h-9 w-9 place-items-center rounded-full hover:bg-accent/30"
         >
           <ChevronLeft size={18} />
         </button>
@@ -64,7 +64,7 @@ export function JournalCalendar({
           type="button"
           onClick={onNext}
           aria-label="Next month"
-          className="rounded-full p-1.5 hover:bg-accent/30"
+          className="grid h-9 w-9 place-items-center rounded-full hover:bg-accent/30"
         >
           <ChevronRight size={18} />
         </button>

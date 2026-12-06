@@ -17,6 +17,9 @@ export default defineConfig({
       // NEXT_PUBLIC_* values are not listed here: they are baked in at build time.
       SUPABASE_SERVICE_ROLE_KEY: bindings.secret(),
       INVITE_CODE: bindings.secret(),
+      // Module 7 (AI study planner). Server-only; never a NEXT_PUBLIC_ var.
+      // Optional GEMINI_MODEL is a plain variable (defaults in lib/gemini.ts).
+      GEMINI_API_KEY: bindings.secret(),
     },
   }),
 });
