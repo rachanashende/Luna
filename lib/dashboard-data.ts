@@ -1,87 +1,90 @@
 import { createSupabaseServerClient } from "@/lib/supabase-server";
+import { APP_TIMEZONE, addDaysISO, appDayBounds, appToday } from "@/lib/app-time";
+import {
+  summarizeEvents,
+  summarizeFocus,
+  summarizeJournal,
+  summarizeNotes,
+  summarizeStudy,
+  type DashboardData,
+} from "@/lib/dashboard-summary";
+import type { EventExceptionRow, EventRow } from "@/lib/events-types";
 
 // Queries run as the signed-in user, so Postgres row-level security returns
-// only that user's rows (events, notes, journal, ...). If nobody is signed in
-// the queries simply return nothing.
+// only that user's rows. "Today" is the app day in APP_TIMEZONE (see
+// lib/app-time.ts and "Known limitations" in docs/BUILD_SPEC.md).
+//
+// Cost (Workers Free: 10 ms CPU, 50 subrequests per request): one batch of
+// 8 parallel queries (plus the auth check), each limited, then single-pass
+// summaries in lib/dashboard-summary.ts. Waiting on Supabase doesn't count as CPU.
 
-// "Today" is computed in this timezone rather than the server's (Workers run in
-// UTC). It is fixed for all users for now — see "Known limitations" in BUILD_SPEC.md.
-export const APP_TIMEZONE = "Asia/Kolkata";
-// Offset of APP_TIMEZONE (no daylight saving), used to bound timestamp queries.
-const APP_UTC_OFFSET = "+05:30";
+export { APP_TIMEZONE };
 
-function todayInAppTZ(): string {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: APP_TIMEZONE,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(new Date());
-  const lookup = Object.fromEntries(parts.map((p) => [p.type, p.value]));
-  return `${lookup.year}-${lookup.month}-${lookup.day}`;
-}
+// Daily focus-time goal shown on the featured dashboard card.
+// Keep equal to DAILY_GOAL_MIN in lib/pomodoro-limits.ts (a test checks this).
+export const FOCUS_GOAL_MINUTES = 120;
 
-export type TodayEvent = {
-  id: string;
-  title: string;
-  start_time: string | null;
-  end_time: string | null;
-};
+const EVENT_COLUMNS = "id, title, date, start_time, end_time, notes, recurrence_days, recurrence_end_date, created_at";
 
-export type DashboardStats = {
-  notesCount: number;
-  activeSubjects: number;
-  focusMinutesToday: number;
-  journalLoggedToday: boolean;
-};
-
-export async function getTodayEvents(): Promise<TodayEvent[]> {
-  try {
-    const supabase = await createSupabaseServerClient();
-    const { data, error } = await supabase
-      .from("events")
-      .select("id, title, start_time, end_time")
-      .eq("date", todayInAppTZ())
-      .order("start_time", { ascending: true });
-
-    if (error) throw error;
-    return data ?? [];
-  } catch {
-    // `events` exists per the Module 1 schema, but Module 3 hasn't built
-    // the CRUD yet — fail quietly to an empty list rather than break the page.
-    return [];
-  }
-}
-
-export async function getDashboardStats(): Promise<DashboardStats> {
+export async function getDashboardData(): Promise<DashboardData> {
   const supabase = await createSupabaseServerClient();
-  const today = todayInAppTZ();
+  const today = appToday();
+  const { start, end } = appDayBounds(today);
 
-  const [notes, subjects, pomodoro, journal] = await Promise.allSettled([
-    supabase.from("notes").select("id", { count: "exact", head: true }),
-    supabase.from("subjects").select("id", { count: "exact", head: true }),
+  const [oneOff, recurring, exceptions, notes, journal, focus, subjects, items] = await Promise.all([
+    supabase.from("events").select(EVENT_COLUMNS).eq("date", today).limit(200),
     supabase
-      .from("pomodoro_logs")
-      .select("duration_min")
-      .gte("started_at", `${today}T00:00:00${APP_UTC_OFFSET}`)
-      .lte("started_at", `${today}T23:59:59.999${APP_UTC_OFFSET}`),
-    supabase.from("journal").select("id").eq("date", today).limit(1),
+      .from("events")
+      .select(EVENT_COLUMNS)
+      .not("recurrence_days", "is", null)
+      .lte("date", today)
+      .or(`recurrence_end_date.is.null,recurrence_end_date.gte.${today}`)
+      .limit(500),
+    supabase.from("event_exceptions").select("*").eq("occurrence_date", today).limit(500),
+    supabase
+      .from("notes")
+      .select("id, title, folder_id, updated_at, note_folders(name, icon)", { count: "exact" })
+      .order("updated_at", { ascending: false })
+      .limit(4),
+    // A year is plenty for a streak; computeStreak walks back from today.
+    supabase
+      .from("journal")
+      .select("date")
+      .gte("date", addDaysISO(today, -366))
+      .lte("date", today)
+      .order("date", { ascending: false })
+      .limit(1000),
+    supabase.from("pomodoro_logs").select("duration_min").gte("started_at", start).lte("started_at", end).limit(500),
+    supabase.from("subjects").select("id, name, exam_date").limit(50),
+    supabase.from("study_plan").select("subject_id, date, status, topic, position").limit(1000),
   ]);
 
-  const notesCount = notes.status === "fulfilled" ? notes.value.count ?? 0 : 0;
+  const failed: string[] = [];
+  const ok = <T,>(name: string, r: { data: T[] | null; error: unknown }): T[] => {
+    if (r.error) {
+      failed.push(name);
+      return [];
+    }
+    return r.data ?? [];
+  };
 
-  const activeSubjects =
-    subjects.status === "fulfilled" ? subjects.value.count ?? 0 : 0;
+  const eventRows = [...ok<EventRow>("events", oneOff), ...ok<EventRow>("events", recurring)];
+  const exRows = ok<EventExceptionRow>("events", exceptions);
+  const noteRows = ok("notes", notes);
+  const journalDates = ok<{ date: string }>("journal", journal).map((r) => String(r.date));
+  const f = summarizeFocus(ok<{ duration_min: number | null }>("focus", focus));
 
-  const focusMinutesToday =
-    pomodoro.status === "fulfilled" && pomodoro.value.data
-      ? pomodoro.value.data.reduce((sum, row) => sum + (row.duration_min ?? 0), 0)
-      : 0;
-
-  const journalLoggedToday =
-    journal.status === "fulfilled" && (journal.value.data?.length ?? 0) > 0;
-
-  return { notesCount, activeSubjects, focusMinutesToday, journalLoggedToday };
+  return {
+    today,
+    events: summarizeEvents(eventRows, exRows, today),
+    notesCount: notes.error ? 0 : (notes.count ?? noteRows.length),
+    recentNotes: summarizeNotes(noteRows as Parameters<typeof summarizeNotes>[0]),
+    journal: summarizeJournal(journalDates, today),
+    focusMinutesToday: f.minutes,
+    focusSessionsToday: f.sessions,
+    study: summarizeStudy(ok("study", subjects), ok("study", items), today),
+    failed: [...new Set(failed)],
+  };
 }
 
 export function getGreeting(): string {
@@ -89,7 +92,7 @@ export function getGreeting(): string {
     new Intl.DateTimeFormat("en-US", {
       timeZone: APP_TIMEZONE,
       hour: "numeric",
-      hour12: false,
+      hourCycle: "h23", // 0–23; `hour12: false` can print midnight as "24"
     }).format(new Date())
   );
   if (hour < 5) return "Still up";
@@ -106,17 +109,4 @@ export function getTodayLong(): string {
     month: "long",
     day: "numeric",
   }).format(new Date());
-}
-
-// Daily focus-time goal shown on the featured dashboard card. Arbitrary
-// starting point — change freely, or move it into a settings table later.
-export const FOCUS_GOAL_MINUTES = 120;
-
-export function getDaySummary(stats: DashboardStats, eventCount: number): string {
-  const parts: string[] = [];
-  if (eventCount > 0) parts.push(`${eventCount} event${eventCount === 1 ? "" : "s"}`);
-  if (stats.notesCount > 0) parts.push(`${stats.notesCount} note${stats.notesCount === 1 ? "" : "s"}`);
-  if (stats.focusMinutesToday > 0) parts.push(`${stats.focusMinutesToday} min focused`);
-  if (parts.length === 0) return "A quiet day so far.";
-  return `${parts.join(" · ")} so far.`;
 }
