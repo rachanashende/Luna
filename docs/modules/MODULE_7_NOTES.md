@@ -126,6 +126,9 @@ timezone or DST can shift a day.
 - Calendar events are all-day (no times). Renaming a session doesn't rename its event.
 - Free-tier Gemini limits apply; no retry or queue (the user just tries again).
 - No drag-and-drop reordering within a day (edit the date instead).
+- `GET /api/study-plan` returns at most 1,000 plan items (Supabase's per-request row
+  cap). A single generation makes at most 120, so this only matters after many subjects
+  and regenerations with lots of ticked-off sessions.
 
 ## Verified
 

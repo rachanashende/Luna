@@ -132,7 +132,7 @@ study_plan    (id, subject_id, date, topic, status, source)
 ---
 
 ## Module 2 — Dashboard
-**Status:** [ ] not started
+**Status:** [x] done (layout in Module 2; live data wired in Module 8, see `modules/MODULE_8_NOTES.md`).
 
 **Depends on:** Module 1
 
@@ -148,7 +148,7 @@ study_plan    (id, subject_id, date, topic, status, source)
 ---
 
 ## Module 3 — Calendar
-**Status:** [ ] not started
+**Status:** [x] done (see `modules/MODULE_3_NOTES.md`).
 
 **Depends on:** Module 1
 
@@ -167,7 +167,7 @@ study_plan    (id, subject_id, date, topic, status, source)
 ---
 
 ## Module 4 — Notes
-**Status:** [ ] not started
+**Status:** [x] done (see `modules/MODULE_4_NOTES.md`).
 
 **Depends on:** Module 1
 
@@ -184,7 +184,7 @@ study_plan    (id, subject_id, date, topic, status, source)
 ---
 
 ## Module 5 — Journal
-**Status:** [ ] not started
+**Status:** [x] done (see `modules/MODULE_5_NOTES.md`).
 
 **Depends on:** Module 1
 
@@ -203,7 +203,7 @@ study_plan    (id, subject_id, date, topic, status, source)
 ---
 
 ## Module 6 — Pomodoro
-**Status:** [ ] rebuilt and verified locally; `007_pomodoro.sql` and the live smoke test pending (see `modules/MODULE_6_NOTES.md`).
+**Status:** [x] done; `007_pomodoro.sql` is live (see `modules/MODULE_6_NOTES.md`).
 
 **Depends on:** Module 1 (and Module 7 if you want subject-linking from the start)
 
@@ -222,7 +222,7 @@ study_plan    (id, subject_id, date, topic, status, source)
 ---
 
 ## Module 7 — Study Tracker + AI Study Planner
-**Status:** [ ] built and verified locally; `008_study.sql`, the `GEMINI_API_KEY` deploy secret and the live smoke test pending (see `modules/MODULE_7_NOTES.md`).
+**Status:** [x] code complete and verified locally; goes live once `008_study.sql` is applied and `GEMINI_API_KEY` is in the deploy (see `modules/MODULE_7_NOTES.md`).
 
 **Depends on:** Module 1 (Module 3/Calendar recommended first, so generated study blocks can sync to it)
 
@@ -242,7 +242,7 @@ study_plan    (id, subject_id, date, topic, status, source)
 ---
 
 ## Module 8 — Polish & wiring
-**Status:** [ ] not started
+**Status:** [x] code complete and verified locally; ships with Module 7 (see `modules/MODULE_8_NOTES.md`).
 
 **Depends on:** all previous modules
 
@@ -262,10 +262,10 @@ study_plan    (id, subject_id, date, topic, status, source)
 ## Progress tracker
 
 - [x] Module 1 — Foundation
-- [ ] Module 2 — Dashboard
-- [ ] Module 3 — Calendar
-- [ ] Module 4 — Notes
-- [ ] Module 5 — Journal
-- [ ] Module 6 — Pomodoro
-- [ ] Module 7 — Study Tracker + AI Planner
-- [ ] Module 8 — Polish & wiring
+- [x] Module 2 — Dashboard
+- [x] Module 3 — Calendar
+- [x] Module 4 — Notes
+- [x] Module 5 — Journal
+- [x] Module 6 — Pomodoro
+- [x] Module 7 — Study Tracker + AI Planner (code complete; live after `008` + `GEMINI_API_KEY`)
+- [x] Module 8 — Polish & wiring (code complete; ships with Module 7)

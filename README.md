@@ -13,9 +13,9 @@ code. (These planning docs still refer to the project as "daily tracker"
 internally — that's just the working title from planning; the app itself
 is branded Luna.)
 
-**Modules 1–6** have code in this repo (see the `docs/modules/MODULE_*_NOTES.md` files).
-Study (Module 7) is still a placeholder page and a `501` API stub; Module 8
-(polish) has not started. Open `docs/BUILD_SPEC.md` for their prompts.
+**All eight modules are built** (see `docs/modules/MODULE_*_NOTES.md`): dashboard,
+calendar, notes, journal, Pomodoro, the AI study planner (Module 7) and the polish pass
+with live dashboard data and "Download my data" (Module 8).
 
 ## What Module 1 gives you
 
@@ -36,31 +36,51 @@ Study (Module 7) is still a placeholder page and a `501` API stub; Module 8
 ## 1. Set up Supabase
 
 1. Create a project at [supabase.com](https://supabase.com).
-2. In the SQL editor, run `supabase/schema.sql` from this repo. That
-   creates `events`, `notes`, `journal`, `pomodoro_logs`, `subjects`, and
-   `study_plan` with RLS enabled (locked down — all access goes through
-   this app's API routes using the service-role key, not directly from the
-   browser).
-3. Go to **Project Settings → API** and grab:
-   - Project URL
-   - `anon` public key
-   - `service_role` key (keep this one secret)
+2. In the SQL editor, run the migrations **in this order** (each is safe to re-run):
+
+   | File | What it adds |
+   |---|---|
+   | `supabase/schema.sql` | base tables: `events`, `notes`, `journal`, `pomodoro_logs`, `subjects`, `study_plan` |
+   | `supabase/002_calendar_recurrence.sql` | recurring events + `event_exceptions` (Module 3) |
+   | `supabase/003_notes_folders_files.sql` | `note_folders`, file columns, and the private **`notes` storage bucket** (50 MB, file-type allow-list) (Module 4) |
+   | `supabase/004_journal.sql` | journal mood/`updated_at`, one entry per day (Module 5) |
+   | `supabase/005_multi_user.sql` | `user_id` + row-level security ("own rows") on every table |
+   | `supabase/006_claim_existing_data.sql` | **only** if you had data from before multi-user, see step 5 below |
+   | `supabase/007_pomodoro.sql` | Pomodoro limits + `pomodoro_logs.subject_id → subjects` (Module 6) |
+   | `supabase/008_study.sql` | study plan columns, checks and the two plan functions (Module 7) |
+
+   Ignore any other `004_*.sql` you may have from an old copy; it isn't part of the
+   setup. Check that **Storage** now lists a private bucket called `notes`; if it
+   doesn't, re-run `003`.
+3. **Authentication → Providers → Email**: keep Email enabled and turn **off**
+   "Confirm email" (the invite code gates sign-up, and Supabase's built-in mailer is
+   heavily rate-limited).
+4. **Project Settings → API**: copy the Project URL, the `anon` public key and the
+   `service_role` key (secret; the server uses it only for file storage, everything
+   else runs as the signed-in user under RLS).
+5. Sign up in the app at `/signup` with your invite code. Only if you are migrating
+   data from before multi-user: run `006_claim_existing_data.sql` after replacing
+   `YOUR_EMAIL_HERE` with your sign-up email, which gives all old rows to you.
+   Friends sign up the same way; their data is fully separate.
 
 ## 2. Configure environment variables
 
-Copy `.env.example` to `.env.local` and fill in:
+Copy `.env.example` to `.env.local` and fill it in:
 
 ```bash
 cp .env.example .env.local
 ```
 
-| Variable | Where it comes from |
-|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase → Project Settings → API |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase → Project Settings → API |
-| `SUPABASE_SERVICE_ROLE_KEY` | Supabase → Project Settings → API (secret) |
-| `INVITE_CODE` | Any code you choose — friends must enter it on `/signup` |
-| `GEMINI_API_KEY` | Not needed until Module 7 — [aistudio.google.com](https://aistudio.google.com/app/apikey) |
+| Variable | Where it comes from | Kind |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase → Project Settings → API | public, also a **build** variable |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase → Project Settings → API | public, also a **build** variable |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase → Project Settings → API | **secret** |
+| `INVITE_CODE` | any code you choose; people enter it on `/signup` (sign-up refuses everyone if unset) | **secret** |
+| `GEMINI_API_KEY` | [aistudio.google.com/app/apikey](https://aistudio.google.com/app/apikey) (free tier works) | **secret**, server only |
+| `GEMINI_MODEL` | optional; defaults to `gemini-3.5-flash-lite` (see `lib/gemini.ts`) | plain variable |
+
+Never prefix a secret with `NEXT_PUBLIC_`: those values are sent to the browser.
 
 ## 3. Run it locally
 
@@ -69,23 +89,19 @@ npm install
 npm run dev
 ```
 
-Visit `http://localhost:3000` — you should land on `/login`, and after
-signing up (with `INVITE_CODE`) or logging in you'll be redirected to
-`/dashboard` inside the app shell with working nav and theme toggle.
+Visit `http://localhost:3000`: you land on `/login`, and after signing up (with
+`INVITE_CODE`) or logging in you go to `/dashboard`.
 
-## 3b. Multi-user setup (Supabase)
+Checks before pushing:
 
-1. In the Supabase SQL editor, run `supabase/005_multi_user.sql` (adds `user_id`
-   + row-level security to every table).
-2. Authentication → Providers → Email: turn **off** "Confirm email" (the invite
-   code already gates sign-up, and Supabase's default mailer is heavily rate-limited).
-3. Sign up in the app at `/signup` with your invite code.
-4. Run `supabase/006_claim_existing_data.sql` after replacing `YOUR_EMAIL_HERE`
-   with your sign-up email. This assigns all pre-existing rows to you. Until it
-   runs, old data is invisible to everyone.
-5. Friends sign up the same way with the invite code. Their data is fully separate.
+```bash
+rm -rf .cloudflare .vinext dist && npx tsc --noEmit
+npx eslint
+npx tsx scripts/test-recurrence.ts   # also test-pomodoro, test-study, test-dashboard
+npm run build:vinext                  # the build Cloudflare runs (not `next build`)
+```
 
-Known limitations: the dashboard's "today" is fixed to `Asia/Kolkata`;
+Known limitations: "today" is fixed to `Asia/Kolkata` (+05:30) app-wide;
 invite-code guesses are not rate-limited; uploaded files from before multi-user
 keep their old storage paths (they still work).
 
@@ -108,11 +124,14 @@ fresh copy of the app.
    Cloudflare Workers; you'll be asked to sign in to Cloudflare the first time).
    You can connect the GitHub repo in the Cloudflare dashboard for auto-deploys
    later.
-4. Add the same variables from `.env.local` under **Settings → Variables and
-   Secrets**. Put the secrets (`SUPABASE_SERVICE_ROLE_KEY`, `INVITE_CODE`,
-   `GEMINI_API_KEY`) in as secrets, and add the
-   `NEXT_PUBLIC_` ones as **build variables** too, since they're needed at
-   build time. For local Workers dev, put them in a `.dev.vars` file (gitignored).
+4. Add the variables from the table in step 2 under **Settings → Variables and
+   Secrets**: `SUPABASE_SERVICE_ROLE_KEY`, `INVITE_CODE` and `GEMINI_API_KEY` as
+   **secrets**, optional `GEMINI_MODEL` as a plain variable, and the two
+   `NEXT_PUBLIC_` ones as **build variables** too (they're baked in at build time).
+   All three secrets are declared as required in `cloudflare.config.ts`, so a deploy
+   fails while one is missing. With Workers Builds, also add them to the build's
+   variables / the secrets file the deploy command writes (see "Hosting migration" in
+   `docs/BUILD_SPEC.md`). For local Workers dev, put them in `.dev.vars` (gitignored).
 5. Deploy. Visit the `*.workers.dev` URL — same behavior as local: redirected
    to `/login` until you sign in.
 
