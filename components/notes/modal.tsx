@@ -45,7 +45,7 @@ export default function Modal({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="rounded-lg px-2 py-1 text-xl leading-none opacity-70 hover:opacity-100"
+            className="-mr-2 grid h-10 w-10 shrink-0 place-items-center rounded-lg text-2xl leading-none opacity-70 hover:opacity-100"
           >
             ×
           </button>

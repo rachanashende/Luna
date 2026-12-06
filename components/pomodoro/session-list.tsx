@@ -103,7 +103,7 @@ function SessionRow({ log, onDelete }: { log: PomodoroLog; onDelete: (id: string
             type="button"
             onClick={handleDelete}
             disabled={deleting}
-            className="rounded-full px-2 py-1 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-50 dark:text-red-300 dark:hover:bg-red-400/10"
+            className="rounded-full px-3 py-2 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-50 dark:text-red-300 dark:hover:bg-red-400/10"
           >
             {deleting ? "Deleting…" : "Delete"}
           </button>
@@ -111,7 +111,7 @@ function SessionRow({ log, onDelete }: { log: PomodoroLog; onDelete: (id: string
             type="button"
             onClick={() => setConfirming(false)}
             disabled={deleting}
-            className="rounded-full px-2 py-1 text-xs hover:bg-accent/30"
+            className="rounded-full px-3 py-2 text-xs hover:bg-accent/30"
           >
             Cancel
           </button>
@@ -121,7 +121,7 @@ function SessionRow({ log, onDelete }: { log: PomodoroLog; onDelete: (id: string
           type="button"
           onClick={() => setConfirming(true)}
           aria-label={`Delete ${log.subject ?? "focus session"} at ${time}`}
-          className="shrink-0 rounded-full p-1.5 opacity-60 hover:bg-accent/30 hover:opacity-100"
+          className="grid h-9 w-9 shrink-0 place-items-center rounded-full opacity-60 hover:bg-accent/30 hover:opacity-100"
         >
           <Trash2 size={15} />
         </button>

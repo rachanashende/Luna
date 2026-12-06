@@ -106,7 +106,7 @@ export function EntryCard({ entry, maxDate, onUpdate, onDelete }: Props) {
                 type="button"
                 onClick={() => setEditing(true)}
                 aria-label="Edit entry"
-                className="rounded-full p-1.5 opacity-60 transition hover:bg-accent/30 hover:opacity-100 focus-visible:opacity-100"
+                className="grid h-9 w-9 place-items-center rounded-full opacity-60 transition hover:bg-accent/30 hover:opacity-100 focus-visible:opacity-100"
               >
                 <Pencil size={15} />
               </button>
@@ -114,7 +114,7 @@ export function EntryCard({ entry, maxDate, onUpdate, onDelete }: Props) {
                 type="button"
                 onClick={() => setConfirming(true)}
                 aria-label="Delete entry"
-                className="rounded-full p-1.5 opacity-60 transition hover:bg-accent/30 hover:opacity-100 focus-visible:opacity-100"
+                className="grid h-9 w-9 place-items-center rounded-full opacity-60 transition hover:bg-accent/30 hover:opacity-100 focus-visible:opacity-100"
               >
                 <Trash2 size={15} />
               </button>
