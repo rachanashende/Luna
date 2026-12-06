@@ -11,7 +11,7 @@ daily-tracker/
 ├── README.md
 ├── docs/PROJECT_PLAN.md               # original project plan
 ├── proxy.ts                      # multi-user — session refresh + auth redirects
-├── supabase/                     # schema.sql, 002–004 module migrations, 005_multi_user.sql, 006_claim_existing_data.sql, 007_pomodoro.sql (Module 6)
+├── supabase/                     # schema.sql, 002–004 module migrations, 005_multi_user.sql, 006_claim_existing_data.sql, 007_pomodoro.sql (Module 6), 008_study.sql (Module 7)
 ├── docs/BUILD_SPEC.md                 # module-by-module build spec
 │
 ├── app/
@@ -50,12 +50,15 @@ daily-tracker/
 │       ├── notes/route.ts        # Module 4 — CRUD for `notes` table
 │       ├── journal/route.ts      # Module 5 — CRUD for `journal` table
 │       ├── pomodoro/route.ts     # Module 6 — list/create `pomodoro_logs`, list subjects; [id]/route.ts deletes
-│       └── study-plan/route.ts   # Module 7 — parses syllabus, calls Gemini, saves plan
+│       └── study-plan/           # Module 7 — route.ts: GET all study data, POST generate (Gemini);
+│                                 #   subjects/, subjects/[id]/, items/, items/[id]/, calendar/
 │
 ├── lib/
 │   ├── supabase.ts                # Module 1 — Supabase browser client
 │   ├── supabase-server.ts         # multi-user — per-request RLS-bound server client, auth helpers
-│   └── gemini.ts                  # Module 7 — server-side Gemini API helper
+│   ├── gemini.ts                  # Module 7 — server-side Gemini API helper (structured JSON output)
+│   ├── app-time.ts                # app-wide "today" (+05:30) and date-only maths
+│   └── study-*.ts                 # Module 7 — limits, types, plan logic, API + client helpers
 │
 ├── components/
 │   └── .gitkeep                   # shared UI components go here as modules are built
